@@ -23,6 +23,11 @@ app.get('/api/status', (req, res) => {
 app.get('/api/pokemons', (req, res) => {
     res.json(pokemons);
 });
+app.get('/api/pokemons/:id', (req, res) => {
+    const id = Number(req.params.id);
+    const pokemon = pokemons.find(p => p.id === id);
+    res.json(pokemon);
+});
 //Demmarage du serveur sur le port 3000
 app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);
