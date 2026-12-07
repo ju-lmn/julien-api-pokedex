@@ -4,7 +4,13 @@ const port = 3000;
 
 //definit la route GET '/'
 app.get('/', (req, res) => {
-  res.send('Hello, Express!');
+  res.send('Bienvenue sur mon API');
+});
+app.get('/api/version', (req, res) => {
+  res.send('Version 1.0.0');
+});
+app.get('/api/status', (req, res) => {
+  res.send('API opérationnelle');
 });
 //Demmarage du serveur sur le port 3000
 app.listen(port, () => {
