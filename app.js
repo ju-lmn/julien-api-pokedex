@@ -10,7 +10,14 @@ const pokemons = [
     {id: 37, nom: 'goupix', type: 'Feu'},
 ]
 
-//definit la route GET '/'
+const dresseurs = [
+    { id: 1, nom: 'Sacha', ville: 'bourg-palette' },
+    { id: 2, nom: 'Ondine', ville: 'azuria' },
+    { id: 3, nom: 'Pierre', ville: 'argenta' },
+    { id: 4, nom: 'Régis', ville: 'bourg-palette' }
+]
+
+//definit les routes GET '/'
 app.get('/', (req, res) => {
   res.send('Bienvenue sur mon API');
 });
@@ -21,13 +28,47 @@ app.get('/api/status', (req, res) => {
   res.send('API opérationnelle');
 });
 app.get('/api/pokemons', (req, res) => {
-    res.json(pokemons);
+    const type = req.query.type;
+    if (type) {
+        const result = pokemons.filter(p => p.type === type);
+        res.json(result);
+    } res.json(pokemons);
 });
 app.get('/api/pokemons/:id', (req, res) => {
     const id = Number(req.params.id);
+    if (isNaN(id)) {
+        res.status(400).json({ message: 'ID invalide' });
+        return;
+    }
     const pokemon = pokemons.find(p => p.id === id);
-    res.json(pokemon);
+
+    if (!pokemon) {
+        res.status(404).json({ message: 'Pokémon non trouvé' });
+    } else {
+        res.json(pokemon);
+    }
 });
+app.get('/api/dresseurs', (req, res) => {
+    res.json(dresseurs);
+});
+app.get('/api/dresseurs/:id', (req, res) => {
+    const id = Number(req.params.id);
+    if (isNaN(id)) {
+        res.status(400).json({ message: 'ID invalide' });
+        return;
+    }
+    const dresseur = dresseurs.find(d => d.id === id);
+    if (!dresseur) {
+        res.status(404).json({ message: 'Dresseur non trouvé' });
+    } else {
+        res.json(dresseur);
+    }
+});
+
+
+
+
+
 //Demmarage du serveur sur le port 3000
 app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);
