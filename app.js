@@ -1,4 +1,6 @@
 const express = require('express');
+const { randomInt } = require('crypto');
+
 const app = express(); //appel de la foction express pour créer une instance express
 const port = 3000;
 const pokemons = [
@@ -16,6 +18,12 @@ const dresseurs = [
     { id: 3, nom: 'Pierre', ville: 'argenta' },
     { id: 4, nom: 'Régis', ville: 'bourg-palette' }
 ]
+//Middleware pour afficher chaque requête dans le terminal
+app.use((req, res, next) => {
+    console.log(`${req.method} ${req.url}`);
+    next();
+});
+
 
 //definit les routes GET '/'
 app.get('/', (req, res) => {
@@ -34,6 +42,11 @@ app.get('/api/pokemons', (req, res) => {
         res.json(result);
     } res.json(pokemons);
 });
+// Renvoie un pokemon aléatoire
+app.get('/api/pokemons/aleatoire', (req, res) => {
+    const index = randomInt(0, pokemons.length);
+    res.json(pokemons[index]);
+});
 app.get('/api/pokemons/:id', (req, res) => {
     const id = Number(req.params.id);
     if (isNaN(id)) {
@@ -48,6 +61,7 @@ app.get('/api/pokemons/:id', (req, res) => {
         res.json(pokemon);
     }
 });
+// Renvoie la liste des dresseurs 
 app.get('/api/dresseurs', (req, res) => {
     res.json(dresseurs);
 });
@@ -65,7 +79,10 @@ app.get('/api/dresseurs/:id', (req, res) => {
     }
 });
 
-
+// Middleware pour gérer les erreurs 404
+app.use((req, res, next) => {
+    res.status(404).json({ message: 'Route introuvable' });
+});
 
 
 
