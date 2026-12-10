@@ -1,5 +1,6 @@
 const express = require('express');
 const { randomInt } = require('crypto');
+const morgan = require('morgan');
 
 const app = express(); //appel de la foction express pour créer une instance express
 const port = 3000;
@@ -19,11 +20,16 @@ const dresseurs = [
     { id: 4, nom: 'Régis', ville: 'bourg-palette' }
 ]
 //Middleware pour afficher chaque requête dans le terminal
-app.use((req, res, next) => {
-    console.log(`${req.method} ${req.url}`);
-    next();
-});
+app.use(morgan('dev'));
 
+const verifierID = (req, res, next) => {
+    const id = Number(req.params.id);
+    if (isNaN(id)) {
+        res.status(400).json({ message: 'ID invalide' });
+    }
+    req.id = id;
+    next();
+};
 
 //definit les routes GET '/'
 app.get('/', (req, res) => {
@@ -47,13 +53,8 @@ app.get('/api/pokemons/aleatoire', (req, res) => {
     const index = randomInt(0, pokemons.length);
     res.json(pokemons[index]);
 });
-app.get('/api/pokemons/:id', (req, res) => {
-    const id = Number(req.params.id);
-    if (isNaN(id)) {
-        res.status(400).json({ message: 'ID invalide' });
-        return;
-    }
-    const pokemon = pokemons.find(p => p.id === id);
+app.get('/api/pokemons/:id', verifierID, (req, res) => {
+    const pokemon = pokemons.find(p => p.id === req.id);
 
     if (!pokemon) {
         res.status(404).json({ message: 'Pokémon non trouvé' });
@@ -65,13 +66,9 @@ app.get('/api/pokemons/:id', (req, res) => {
 app.get('/api/dresseurs', (req, res) => {
     res.json(dresseurs);
 });
-app.get('/api/dresseurs/:id', (req, res) => {
-    const id = Number(req.params.id);
-    if (isNaN(id)) {
-        res.status(400).json({ message: 'ID invalide' });
-        return;
-    }
-    const dresseur = dresseurs.find(d => d.id === id);
+app.get('/api/dresseurs/:id', verifierID, (req, res) => {
+   
+    const dresseur = dresseurs.find(d => d.id === req.id);
     if (!dresseur) {
         res.status(404).json({ message: 'Dresseur non trouvé' });
     } else {
@@ -79,11 +76,21 @@ app.get('/api/dresseurs/:id', (req, res) => {
     }
 });
 
+// route test : provocation erreur
+app.get('/api/test-erreur', (req, res) => {
+    throw new Error('Erreur volontaire de test');
+});
+
 // Middleware pour gérer les erreurs 404
 app.use((req, res, next) => {
     res.status(404).json({ message: 'Route introuvable' });
 });
 
+//gestion des erreurs
+app.use((err, req, res, next) => {
+    console.error(err.stack);
+    res.status(500).json({ message: 'Erreur interne du serveur' });
+});
 
 
 //Demmarage du serveur sur le port 3000
