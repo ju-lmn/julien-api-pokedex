@@ -1,6 +1,9 @@
 const express = require('express');
 const { randomInt } = require('crypto');
 const morgan = require('morgan');
+/*
+CRUD = Create, Read, Update, Delete
+*/
 
 const app = express(); //appel de la foction express pour créer une instance express
 const port = 3000;
@@ -48,6 +51,7 @@ app.get('/api/pokemons', (req, res) => {
         res.json(result);
     } res.json(pokemons);
 });
+
 // Renvoie un pokemon aléatoire
 app.get('/api/pokemons/aleatoire', (req, res) => {
     const index = randomInt(0, pokemons.length);
