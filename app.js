@@ -24,6 +24,7 @@ const dresseurs = [
 ]
 //Middleware pour afficher chaque requête dans le terminal
 app.use(morgan('dev'));
+app.use(express.json()); // Middleware pour parser le corps des requêtes en JSON
 
 const verifierID = (req, res, next) => {
     const id = Number(req.params.id);
@@ -44,6 +45,8 @@ app.get('/api/version', (req, res) => {
 app.get('/api/status', (req, res) => {
   res.send('API opérationnelle');
 });
+
+// Renvoie la liste des pokemons
 app.get('/api/pokemons', (req, res) => {
     const type = req.query.type;
     if (type) {
@@ -52,11 +55,38 @@ app.get('/api/pokemons', (req, res) => {
     } res.json(pokemons);
 });
 
+// rooute de test : affiche les données envoyés par le client
+app.post('/api/pokemons', (req, res) => {
+    res.json(req.body);
+});
+
+//ajouter un pokemons
+app.post('/api/pokemons/ajouter', (req, res) => {
+    const nom  = req.body.nom;  
+    const type = req.body.type;
+    
+    if (!nom || !type) {
+        return res.status(400).json({ message: 'Nom et type sont requis' });
+    }
+    
+    let idMax = 0;
+    for (const pokemon of pokemons) {
+        if (pokemon.id > idMax) {
+            idMax = pokemon.id;
+        }
+    }
+    const id = idMax + 1;
+    const nouveauPokemon = { id: id, nom: nom, type: type };
+    pokemons.push(nouveauPokemon);
+    res.status(201).json(nouveauPokemon);
+});
+
 // Renvoie un pokemon aléatoire
 app.get('/api/pokemons/aleatoire', (req, res) => {
     const index = randomInt(0, pokemons.length);
     res.json(pokemons[index]);
 });
+// Renvoie un pokemon par son ID
 app.get('/api/pokemons/:id', verifierID, (req, res) => {
     const pokemon = pokemons.find(p => p.id === req.id);
 
@@ -70,6 +100,7 @@ app.get('/api/pokemons/:id', verifierID, (req, res) => {
 app.get('/api/dresseurs', (req, res) => {
     res.json(dresseurs);
 });
+// Renvoie un dresseur par son ID
 app.get('/api/dresseurs/:id', verifierID, (req, res) => {
    
     const dresseur = dresseurs.find(d => d.id === req.id);

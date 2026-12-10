@@ -1,6 +1,15 @@
 $kind: http-request
 name: http://localhost:3000/api/pokemons
 description: ""
-url: http://localhost:3000/api/dresseurs/4
-method: GET
+url: http://localhost:3000/api/pokemons
+method: POST
+body:
+  type: json
+  content: "{\r
+
+    \    \"nom\": \"Evoli\",\r
+
+    \    \"type\": \"normal\"\r
+
+    }"
 order: 1000
