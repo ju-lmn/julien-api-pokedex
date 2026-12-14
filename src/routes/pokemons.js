@@ -4,15 +4,18 @@ const { randomInt } = require('crypto');
 const { pokemons } = require('../data/pokemons');
 const { verifierID } = require('../middlewares/verifierId');
 const { chargerPokemon } = require('../middlewares/charger');
+const db = require('../config/database');
 
 
 // Renvoie la liste des pokemons
-router.get('/', (req, res) => {
+router.get('/', async (req, res) => {
     const type = req.query.type;
     if (type) {
         const result = pokemons.filter(p => p.type === type);
         res.json(result);
-    } res.json(pokemons);
+    }
+    const pokemons = await db.execute('SELECT * FROM pokemons');
+    res.json(pokemons);
 });
 
 // route de test : affiche les données pokemons envoyés par le client
