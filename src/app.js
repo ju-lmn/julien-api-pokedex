@@ -1,3 +1,4 @@
+require('dotenv').config(); // Charger les variables d'environnement depuis le fichier .env
 const express = require('express');
 const morgan = require('morgan');
 const { chargerPokemon, chargerDresseur } = require('./middlewares/charger');
