@@ -55,7 +55,7 @@ app.get('/api/pokemons', (req, res) => {
     } res.json(pokemons);
 });
 
-// rooute de test : affiche les données envoyés par le client
+// route de test : affiche les données pokemons envoyés par le client
 app.post('/api/pokemons', (req, res) => {
     res.json(req.body);
 });
@@ -68,7 +68,7 @@ app.post('/api/pokemons/ajouter', (req, res) => {
     if (!nom || !type) {
         return res.status(400).json({ message: 'Nom et type sont requis' });
     }
-    
+
     let idMax = 0;
     for (const pokemon of pokemons) {
         if (pokemon.id > idMax) {
@@ -96,10 +96,58 @@ app.get('/api/pokemons/:id', verifierID, (req, res) => {
         res.json(pokemon);
     }
 });
+
+//Modifier un pokemon 
+app.put('/api/pokemons/:id', verifierID, (req, res) => {
+    const pokemon = pokemons.find(p => p.id === req.id);
+    if (!pokemon) {
+        return res.status(404).json({ message: 'Pokémon non trouvé' });
+    }
+
+    const nom = req.body.nom;
+    const type = req.body.type;
+
+    if (nom || type) {
+        res.status(400).json({ message: 'Nom et type sont requis' });
+
+    }
+    pokemon.nom = nom;
+    pokemon.type = type;
+    res.json(pokemon);
+
+});
+
 // Renvoie la liste des dresseurs 
 app.get('/api/dresseurs', (req, res) => {
     res.json(dresseurs);
 });
+
+// route de test : affiche les données dresseurs envoyés par le client
+app.post('/api/dresseurs', (req, res) => {
+    res.json(req.body);
+});
+
+//ajouter un dresseur
+app.post('/api/dresseurs/ajouter', (req, res) => {
+    const nom  = req.body.nom;  
+    const ville = req.body.ville;
+
+    if (!nom || !ville) {
+        return res.status(400).json({ message: 'Nom et ville sont requis' });
+    }
+
+    let idMax = 0;
+    for (const dresseur of dresseurs) {
+        if (dresseur.id > idMax) {
+            idMax = dresseur.id;
+        }
+    }
+    const id = idMax + 1;
+    const nouveauDresseur = { id: id, nom: nom, ville: ville };
+    dresseurs.push(nouveauDresseur);
+    res.status(201).json(nouveauDresseur);
+});
+ 
 // Renvoie un dresseur par son ID
 app.get('/api/dresseurs/:id', verifierID, (req, res) => {
    
